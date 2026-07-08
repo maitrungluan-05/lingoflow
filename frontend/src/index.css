@@ -1,0 +1,208 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS Custom Properties (Design Tokens) ──────────────────── */
+:root {
+  --color-bg:           hsl(222, 47%, 8%);
+  --color-surface:      hsl(222, 40%, 12%);
+  --color-surface-2:    hsl(222, 35%, 16%);
+  --color-border:       hsl(222, 30%, 22%);
+  --color-text:         hsl(220, 20%, 92%);
+  --color-text-muted:   hsl(220, 15%, 60%);
+  --color-primary:      hsl(256, 85%, 60%);
+  --color-primary-glow: hsl(256, 85%, 60%, 0.35);
+  --color-accent:       hsl(43, 96%, 52%);
+
+  --radius-sm:   0.375rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-2xl:  1.5rem;
+
+  --transition-fast:    150ms ease;
+  --transition-normal:  250ms ease;
+  --transition-slow:    400ms ease;
+}
+
+/* ── Global Reset & Base ────────────────────────────────────── */
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: "Inter", system-ui, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Focus ring — visible, beautiful, accessible */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Scrollbar styling (WebKit) */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--color-surface); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+  /* Respect user's motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ── Reusable Component Classes ─────────────────────────────── */
+@layer components {
+
+  /* Glass card — core UI element */
+  .card {
+    @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    transition: box-shadow var(--transition-normal);
+  }
+
+  .card:hover {
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Primary gradient button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5
+           text-sm font-semibold text-white transition-all duration-200
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500;
+    background: linear-gradient(135deg, hsl(256, 85%, 60%), hsl(280, 80%, 55%));
+    box-shadow: 0 4px 16px var(--color-primary-glow);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px var(--color-primary-glow);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* Ghost button */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2
+           text-sm font-medium text-white/70 transition-all duration-200
+           hover:bg-white/10 hover:text-white;
+  }
+
+  /* Input field */
+  .input-field {
+    @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5
+           text-sm text-white placeholder-white/40 transition-all duration-200
+           focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30;
+  }
+
+  /* Mic button states */
+  .mic-button {
+    @apply relative flex h-16 w-16 items-center justify-center rounded-full
+           transition-all duration-200 focus-visible:outline-none
+           focus-visible:ring-2 focus-visible:ring-primary-500;
+    background: linear-gradient(135deg, hsl(256, 85%, 60%), hsl(280, 80%, 55%));
+    box-shadow: 0 4px 20px var(--color-primary-glow);
+  }
+
+  .mic-button.recording {
+    background: linear-gradient(135deg, hsl(0, 85%, 55%), hsl(20, 85%, 55%));
+    box-shadow: 0 4px 20px rgba(220, 50, 50, 0.4);
+    animation: pulse-mic 1.5s ease-in-out infinite;
+  }
+
+  /* Message bubbles */
+  .bubble-ai {
+    @apply rounded-2xl rounded-tl-sm bg-white/8 px-4 py-3 text-sm leading-relaxed;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .bubble-user {
+    @apply rounded-2xl rounded-tr-sm px-4 py-3 text-sm leading-relaxed text-white;
+    background: linear-gradient(135deg, hsl(256, 70%, 45%), hsl(256, 85%, 55%));
+  }
+
+  /* Score gauge label */
+  .score-label {
+    @apply text-xs font-medium uppercase tracking-widest text-white/50;
+  }
+
+  /* Gradient text */
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(256, 85%, 70%), hsl(280, 80%, 70%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Streak indicator */
+  .streak-active {
+    background: linear-gradient(135deg, hsl(43, 96%, 52%), hsl(30, 96%, 52%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* ── Utility Animations ──────────────────────────────────────── */
+@layer utilities {
+  .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+  .animate-slide-up { animation: slideUp 0.3s ease-out; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-mic {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+  }
+
+  /* Waveform bars */
+  .waveform-bar {
+    @apply w-1 rounded-full bg-white/80;
+    animation: waveform 1.2s ease-in-out infinite;
+  }
+
+  .waveform-bar:nth-child(2) { animation-delay: 0.1s; }
+  .waveform-bar:nth-child(3) { animation-delay: 0.2s; }
+  .waveform-bar:nth-child(4) { animation-delay: 0.3s; }
+  .waveform-bar:nth-child(5) { animation-delay: 0.4s; }
+
+  @keyframes waveform {
+    0%, 100% { height: 8px; opacity: 0.4; }
+    50%      { height: 24px; opacity: 1; }
+  }
+}

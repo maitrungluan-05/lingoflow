@@ -1,0 +1,121 @@
+name: LingoFlow CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  # ── Backend CI ─────────────────────────────────────────────────────────────
+  backend:
+    name: Backend (Python 3.13)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lingoflow_test
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: lingoflow_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Type check (mypy)
+        run: uv run mypy app/
+
+      - name: Security audit (pip-audit)
+        run: uv run pip-audit
+
+      - name: Run migrations
+        env:
+          DATABASE_URL: postgresql+asyncpg://lingoflow_test:test_password@localhost:5432/lingoflow_test
+          REDIS_URL: redis://localhost:6379/0
+          JWT_SECRET: test_jwt_secret_minimum_32_chars_required
+          ENVIRONMENT: development
+        run: uv run alembic upgrade head
+
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql+asyncpg://lingoflow_test:test_password@localhost:5432/lingoflow_test
+          REDIS_URL: redis://localhost:6379/0
+          JWT_SECRET: test_jwt_secret_minimum_32_chars_required
+          ENVIRONMENT: development
+        run: uv run pytest --cov-report=xml
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: backend/coverage.xml
+          flags: backend
+
+  # ── Frontend CI ────────────────────────────────────────────────────────────
+  frontend:
+    name: Frontend (Node.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Security audit
+        run: npm audit --audit-level=high
+
+      - name: Build (verify compilation)
+        env:
+          VITE_API_BASE_URL: https://api.lingoflow.app/api/v1
+        run: npm run build
